@@ -28,6 +28,7 @@ return new class extends Migration
 
             $table->decimal('total',10,2);
 
+            $table->unique(['order_id', 'product_id']);
             $table->timestamps();
         });
     }

@@ -17,6 +17,8 @@ class Product extends Model
         'image'
     ];
 
+    protected $casts = ['price' => 'decimal:2'];
+
     public function category()
     {
         return $this->belongsTo(Category::class);

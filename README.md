@@ -1,6 +1,6 @@
 # Restaurant Management & Ordering System API
 
-A Laravel REST API for running a restaurant's menu and order operations: restaurant profile management, categories and products with image uploads, dine-in / take-away / delivery orders with a guarded status workflow, driver assignment and availability, driver location updates, and public order tracking by order number.
+A Laravel REST API for running a restaurant's menu and order operations: restaurant profile management, categories and products with image uploads, dine-in / take-away / delivery orders with a guarded status workflow, driver assignment and availability, driver location updates, and privacy-limited order tracking by order number.
 
 The project is API-first. There is no customer-facing frontend in this repository beyond Laravel's default welcome page; the API is designed to be consumed by a separate web or mobile client.
 
@@ -10,11 +10,13 @@ The project is API-first. There is no customer-facing frontend in this repositor
 - **Server-side pricing with price snapshots** — order totals are calculated on the server from current product prices inside a database transaction, and each order item stores a `price_snapshot`, so later menu price changes do not alter existing orders.
 - **Generated order numbers** — every order receives a unique `ORD-XXXXXXXX` number used for tracking.
 - **Driver workflow** — an admin assigns an available driver to a `READY` delivery order, which moves it to `OUT_FOR_DELIVERY` and marks the driver unavailable; when the driver confirms delivery, availability is restored.
-- **Order tracking** — tracking by order number returns status, items, and total, plus the assigned driver's name and latest reported location for delivery orders.
+- **Privacy-limited tracking** — public tracking by order number returns only status, items, and total; driver identity/location are included only for the order owner or an admin.
 - **Separate user and driver authentication** — users and drivers are distinct authenticatable models with their own Sanctum guards and token flows.
 - **Layered architecture** — controllers, form requests, services, and repositories are separated behind contracts bound in the service container, with policies for role-based authorization on key operations.
 - **Image handling** — restaurant logo/gallery images and category/product images are uploaded, replaced, and deleted through a dedicated image service on Laravel's `public` disk.
-- **Status-guarded edits** — orders in terminal or in-progress states cannot be freely updated or deleted; the service layer enforces which states allow each operation.
+- **Owner-scoped orders** — clients can list, view, update, and delete only their own orders within allowed states; admins can manage all orders.
+- **Swagger/OpenAPI** — 42 business operations are documented under `app/Swagger/Endpoints` with Sanctum bearer authentication.
+- **Docker-ready** — a single Nginx + PHP-FPM container exposes port `8080` and can run migrations on startup; demo seeding is controlled by an environment flag.
 
 ## Modules & Workflow
 
@@ -59,22 +61,23 @@ HTTP Request
 
 | Layer | Technology |
 | --- | --- |
-| Language | PHP `^8.1` |
-| Framework | Laravel `^10.10` |
-| API authentication | Laravel Sanctum `^3.3` |
+| Language | PHP `^8.2` |
+| Framework | Laravel `^12.0` |
+| API authentication | Laravel Sanctum `^4.0` |
 | HTTP client | Guzzle `^7.2` |
 | Database | MySQL (default connection in configuration) |
 | File storage | Local `public` disk (Laravel filesystem) |
-| Testing | PHPUnit `^10.1` |
+| API documentation | L5-Swagger `^9.0` |
+| Testing | PHPUnit `^11.0`, SQLite in-memory |
 | Frontend tooling (scaffold only) | Vite `^5.0`, Axios `^1.6.4` |
 
-No queue workers, cache server, mail server, or broadcasting service is required by the current code: queues default to `sync`, cache/session to `file`, and there are no custom jobs, events, or notifications.
+No queue workers, cache server, mail server, or broadcasting service is required by the current code: queues default to `sync`, mail/broadcasting default to `log`, and cache/session can use `file` for the demo container.
 
 ## Getting Started
 
 ### Prerequisites
 
-- PHP 8.1 or higher with the extensions Laravel 10 requires (including `pdo_mysql`)
+- PHP 8.2 or higher with the extensions Laravel 12 requires (including `pdo_mysql`)
 - Composer
 - MySQL
 
@@ -111,15 +114,27 @@ php artisan serve
 
 The API is then available under `http://localhost:8000/api`.
 
-> **Note:** the migration history for the `driver_locations` table contains overlapping definitions and should be consolidated before relying on a completely fresh install; review that table's migrations if `php artisan migrate` stops there.
+### Optional: seed admin and demo data
 
-### Optional: seed an admin account
+Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` for a private administrator and/or `DEMO_USER_PASSWORD` for the interactive demo accounts in `.env`, then run:
 
 ```bash
 php artisan db:seed
 ```
 
-This runs an admin seeder that creates an initial administrator account. Review the seeder and change the seeded credentials before using it anywhere beyond local development.
+Both seeders are idempotent. The demo seeder creates a restaurant, menu categories/products, admin/client/driver accounts, orders in several states, and a driver location. Demo credentials are intentionally not published here until a deployed demo has been verified live.
+
+### Swagger
+
+```bash
+php artisan l5-swagger:generate
+```
+
+Open `/api/documentation` for Swagger UI or `/docs?api-docs.json` for the generated OpenAPI JSON. Log in through the Auth endpoints, copy the returned token, and use **Authorize** with the Sanctum bearer scheme.
+
+### Docker / SnapDeploy preparation
+
+The included `Dockerfile` builds one Nginx + PHP-FPM container and exposes port `8080`. It is prepared for a container host such as SnapDeploy with an external MySQL-compatible database such as TiDB Cloud. Set the database, `APP_KEY`, `APP_URL`, Swagger host, admin/demo, and startup variables in the host dashboard; never commit real secrets. Keep `AUTORUN_LARAVEL_MIGRATION_SEED=false` after the first successful demo seed. Uploaded images use the container's local public disk and may disappear after redeployment unless external object storage is configured.
 
 ## Authentication
 
@@ -149,7 +164,8 @@ All routes are prefixed with `/api`.
 | POST | `/auth/login` | Public | Log in as a user |
 | POST | `/auth/driver-login` | Public | Log in as a driver |
 | POST | `/auth/logout` | User token | Log out (revokes tokens) |
-| POST | `/auth/driver-logout` | User token | Log out a driver session |
+| POST | `/auth/driver-logout` | Driver token | Log out a driver session |
+| POST | `/auth/driver-refresh` | Driver token | Rotate the current driver token |
 | POST | `/auth/refresh` | User token | Rotate the current token |
 | GET | `/user` | User token | Current authenticated user |
 
@@ -160,24 +176,25 @@ All routes are prefixed with `/api`.
 | POST | `/restaurants` | User token + admin policy | Create restaurant profile (logo, phones, images) |
 | GET | `/restaurants/{id}` | User token | Restaurant details with phones and images |
 | PUT | `/restaurants/{id}` | User token + admin policy | Update restaurant profile |
-| DELETE | `/restaurants/{id}` | User token | Delete restaurant and its stored images |
-| GET / POST | `/categories` | User token | List (paginated) / create categories |
-| GET / PUT / DELETE | `/categories/{id}` | User token | Show / update / delete a category |
-| GET / POST | `/products` | User token | List (paginated, with category) / create products |
-| GET / PUT / DELETE | `/products/{id}` | User token | Show / update / delete a product |
+| GET | `/restaurants` | User token | List restaurants |
+| DELETE | `/restaurants/{id}` | User token + admin policy | Delete restaurant and its stored images |
+| GET / POST | `/categories` | User token / admin for create | List (paginated) / create categories |
+| GET / PUT / DELETE | `/categories/{id}` | User token / admin for writes | Show / update / delete a category |
+| GET / POST | `/products` | User token / admin for create | List (paginated, with category) / create products |
+| GET / PUT / DELETE | `/products/{id}` | User token / admin for writes | Show / update / delete a product |
 | GET | `/categories/{id}/products` | User token | Products belonging to a category |
 
 ### Orders
 
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
-| POST | `/orders` | Public | Place an order |
-| GET | `/orders/track/{number}` | Public | Track an order by its order number |
-| GET | `/orders/{id}` | Public | Order details with items |
-| PUT / DELETE | `/orders/{id}` | Public | Update / delete an order (status-guarded in the service layer) |
-| GET | `/orders` | User token + admin policy | List orders (paginated, with items) |
-| GET | `/orders/type/{type}` | User token + admin policy | List orders filtered by type |
-| PUT | `/orders/{id}/status` | User token + policy | Advance an order's status |
+| POST | `/orders` | Client/admin token | Place an order for the authenticated user |
+| GET | `/orders/track/{number}` | Public limited / owner or admin token for driver location | Track an order by its order number |
+| GET | `/orders/{id}` | Owner/admin token | Order details with items |
+| PUT / DELETE | `/orders/{id}` | Owner/admin token | Update / delete an order within allowed states |
+| GET | `/orders` | Client/admin token | List own orders, or all orders for admin |
+| GET | `/orders/type/{type}` | Client/admin token | List own/all orders filtered by type |
+| PUT | `/orders/{id}/status` | Admin token | Advance an order's status through the allowed flow |
 | PATCH | `/orders/{id}/assign-driver` | User token + admin policy | Assign a driver to a ready delivery order |
 
 Example order payload:
@@ -203,19 +220,21 @@ For `dine_in` orders, send `table_number` instead of delivery details.
 | --- | --- | --- | --- |
 | GET | `/admin/drivers` | User token + admin policy | List drivers (paginated) |
 | GET | `/admin/drivers/available` | User token + admin policy | List available drivers |
-| POST | `/admin/drivers` | User token | Create a driver account |
-| GET / PUT / DELETE | `/admin/drivers/{id}` | User token | Show / update / delete a driver |
+| POST | `/admin/drivers` | Admin token | Create a driver account |
+| GET / PUT / DELETE | `/admin/drivers/{id}` | Admin token | Show / update / delete a driver |
 | GET | `/driver/my-orders` | Driver token | Driver's orders currently out for delivery |
 | POST | `/driver/orders/{order}/location` | Driver token | Report current latitude/longitude for an order |
 | PUT | `/driver/orders/{orderId}/status` | Driver token | Confirm delivery (`DELIVERED`) |
 
 ## Testing
 
-PHPUnit is configured (`phpunit.xml`) with Unit and Feature suites, but the repository currently contains only Laravel's scaffold example tests — there is no domain test coverage yet. Adding feature tests for the order lifecycle, status transitions, and driver assignment is a priority item on the roadmap below.
+Feature tests cover registration role forcing, token refresh, catalog/admin authorization, owner-scoped orders, server-side price snapshots, conditional order validation, status transitions, driver assignment/location/delivery, privacy-limited tracking, driver guard authentication, and demo-seeder idempotency. Tests use SQLite in-memory.
 
 ```bash
 php artisan test
 ```
+
+A GitHub Actions workflow is prepared at `.github/workflows/tests.yml` to install dependencies, generate OpenAPI docs, and run the test suite on PHP 8.2.
 
 ## Known Limitations
 
@@ -223,22 +242,21 @@ php artisan test
 - **Single-menu design** — categories and products are not scoped to a restaurant, so the current schema serves one restaurant's menu rather than a multi-restaurant marketplace.
 - **No payments** — orders are placed without an online payment step.
 - **No real-time updates** — tracking is request/response polling; there are no broadcast events, push notifications, or queued jobs.
-- **Response format is not yet standardized** — responses are built inline in controllers/services without API Resources, and some auth payloads still need normalization.
-- **Authorization coverage is partial** — policies protect key operations, but endpoint-level authorization should be reviewed and tightened before any production deployment.
-- **Migration history** — the `driver_locations` migrations overlap and need consolidation (see the setup note above).
-- **No domain tests yet** — only scaffold example tests are present.
+- **Ephemeral uploads on container hosts** — local public-disk images may disappear after redeployment unless external object storage is configured.
+- **No live demo claim yet** — Docker, Swagger, and demo seed data are prepared, but demo access should be published only after the deployed service and database are verified end to end.
 
 ## Roadmap
 
-- [ ] Consolidate the `driver_locations` migrations and verify a clean fresh install
-- [ ] Standardize API responses with API Resources and a consistent error format
-- [ ] Add feature tests for orders, status flow, driver assignment, and auth guards
-- [ ] Tighten and complete endpoint-level authorization policies
-- [ ] OpenAPI/Swagger documentation for all endpoints
+- [x] Verify fresh migrations and owner-scoped order authorization
+- [x] Add feature tests for orders, status flow, driver assignment, and auth guards
+- [x] Tighten endpoint-level authorization policies
+- [x] OpenAPI/Swagger documentation for all endpoints
+- [x] Docker setup and CI workflow
+- [ ] Deploy and verify the interactive demo, then publish its access details
+- [ ] Standardize API responses with API Resources
 - [ ] Online payments and payment status on orders
 - [ ] Real-time order/driver tracking and notifications (broadcasting + queues)
 - [ ] Scope menus per restaurant to support multiple restaurants
-- [ ] Docker setup and CI pipeline
 
 ## Author
 

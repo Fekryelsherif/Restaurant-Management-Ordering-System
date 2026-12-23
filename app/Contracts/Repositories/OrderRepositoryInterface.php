@@ -6,6 +6,8 @@ interface OrderRepositoryInterface
 {
 
     public function paginate();
+    public function paginateForUser(\App\Models\User $user);
+    public function getAllByTypeForUser(\App\Models\User $user, string $type);
 
     public function getAllByType($type);
 

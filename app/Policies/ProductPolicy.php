@@ -1,22 +1,11 @@
 <?php
-
 namespace App\Policies;
-
+use App\Models\User;
 class ProductPolicy
 {
-    /**
-     * Create a new policy instance.
-     */
-    public function __construct()
-    {
-        //
-    }
-
-    public function before($user)
-    {
-        if($user->role === 'admin')
-        {
-            return true;
-        }
-    }
+    public function viewAny(User $user): bool { return true; }
+    public function view(User $user, $model): bool { return true; }
+    public function create(User $user): bool { return $user->role === 'admin'; }
+    public function update(User $user, $model): bool { return $user->role === 'admin'; }
+    public function delete(User $user, $model): bool { return $user->role === 'admin'; }
 }

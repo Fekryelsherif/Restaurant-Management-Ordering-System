@@ -22,8 +22,8 @@ class CreateCategoryRequest extends FormRequest
    public function rules()
     {
         return [
-            'name' => 'required|string|max:255',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'name' => ['required','string','max:255','unique:categories,name'],
+            'image' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
         ];
     }
 }

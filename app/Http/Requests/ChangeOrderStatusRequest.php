@@ -22,8 +22,7 @@ class ChangeOrderStatusRequest extends FormRequest
     public function rules(): array
     {
         return [
-           'status'=>'required|string'
-
+            'status' => ['required','in:NEW,CONFIRMED,PREPARING,READY,RECEIVED,OUT_FOR_DELIVERY,DELIVERED,CANCELLED'],
         ];
     }
 }

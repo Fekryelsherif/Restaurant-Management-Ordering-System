@@ -1,123 +1,58 @@
 <?php
-
 namespace App\Http\Controllers\Api;
-
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ChangeOrderStatusRequest;
 use App\Http\Requests\Order\CreateOrderRequest;
 use App\Http\Requests\Order\UpdateOrderRequest;
 use App\Models\Order;
 use App\Services\OrderService;
-
+use Illuminate\Http\Request;
 class OrderController extends Controller
 {
-
-    protected $service;
-
-    public function __construct(OrderService $service)
+    public function __construct(protected OrderService $service) {}
+    public function index(Request $request)
     {
-      $this->service=$service;
+        $this->authorize('viewAny', Order::class);
+        return response()->json(['message' => 'Orders retrieved successfully.', 'orders' => $this->service->getAll($request->user())]);
     }
-
-    public function index()
+    public function getByType(Request $request, string $type)
     {
-     $this->authorize('get',Order::class);
-
-     $orders = $this->service->getAll();
-      return response()->json([
-        'message'=>'قائمة الطلبات',
-        'orders'=>$orders
-      ],200);
-
+        $this->authorize('viewAny', Order::class);
+        return response()->json(['message' => 'Orders retrieved successfully.', 'orders' => $this->service->getAllByType($request->user(), $type)]);
     }
-
-    public function getByType($type)
-    {
-        $this->authorize('get',Order::class);
-
-        $orders = $this->service->getAllByType($type);
-        return response()->json([
-            'message'=>'قائمة الطلبات',
-            'orders'=>$orders
-        ],200);
-
-    }
-
     public function store(CreateOrderRequest $request)
     {
-      $orders= $this->service->create($request->validated());
-        return response()->json([
-            'message'=>'تم إنشاء الطلب بنجاح',
-            'order'=>$orders
-        ],201);
+        $this->authorize('create', Order::class);
+        return response()->json(['message' => 'Order created successfully.', 'order' => $this->service->create($request->user(), $request->validated())], 201);
     }
-
-    public function show($id)
+    public function show(int $id)
     {
-      $order = $this->service->getById($id);
-      return response()->json([
-          'message'=>'تفاصيل الطلب',
-          'order'=>$order
-      ],200);
+        $order = $this->service->getById($id);
+        $this->authorize('view', $order);
+        return response()->json(['message' => 'Order retrieved successfully.', 'order' => $order]);
     }
-
-    public function update(UpdateOrderRequest $request,$id)
+    public function update(UpdateOrderRequest $request, int $id)
     {
-      $order = $this->service->update($id,$request->validated());
-      return response()->json([
-          'message'=>'تم تحديث الطلب بنجاح',
-          'order'=>$order
-      ],200);
+        $order = $this->service->getById($id);
+        $this->authorize('update', $order);
+        return response()->json(['message' => 'Order updated successfully.', 'order' => $this->service->update($request->user(), $order, $request->validated())]);
     }
-
-    public function destroy($id)
+    public function destroy(int $id)
     {
-      $order= $this->service->delete($id);
-      return response()->json([
-          'message'=>'تم حذف الطلب بنجاح',
-          'order'=>$order
-      ],200);
+        $order = $this->service->getById($id);
+        $this->authorize('delete', $order);
+        $this->service->delete($order);
+        return response()->json(['message' => 'Order deleted successfully.']);
     }
-
-  public function track($number)
-{
-
-    $order = $this->service->trackOrder($number);
-
-    return response()->json([
-
-        'message'=>'تتبع الطلب',
-
-        'order'=>$order
-
-    ],200);
-
-}
-
-    public function changeStatus(ChangeOrderStatusRequest $request,$id)
+    public function track(Request $request, string $number)
     {
-
-        $this->authorize('changeStatus',Order::class);
-
-        $order =$this->service->changeStatus(
-            $id,
-            $request->status
-        );
-
-        return response()->json([
-            'message'=>'تم تغيير حالة الطلب بنجاح',
-            'order'=>$order
-        ],200);
-
+        $viewer = auth('sanctum')->user();
+        return response()->json(['message' => 'Order tracking retrieved successfully.', 'order' => $this->service->trackOrder($number, $viewer)]);
     }
-
-    public function getStatus($id)
+    public function changeStatus(ChangeOrderStatusRequest $request, int $id)
     {
-        $status= $this->service->getOrderStatus($id);
-        return response()->json([
-            'message'=>'حالة الطلب',
-            'status'=>$status
-        ],200);
+        $order = $this->service->getById($id);
+        $this->authorize('changeStatus', $order);
+        return response()->json(['message' => 'Order status updated successfully.', 'order' => $this->service->changeStatus($order, $request->validated()['status'])]);
     }
-
 }

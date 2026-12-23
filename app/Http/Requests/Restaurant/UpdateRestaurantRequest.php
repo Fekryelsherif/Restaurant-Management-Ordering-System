@@ -22,23 +22,14 @@ class UpdateRestaurantRequest extends FormRequest
     public function rules()
     {
         return [
-
-            'name' => 'sometimes|string|max:255',
-
-            'address' => 'sometimes|string',
-
-            'working_hours' => 'sometimes|string',
-
-            'logo' => 'nullable|image',
-
-            'phones' => 'sometimes|array',
-
-            'phones.*' => 'string',
-
-            'images' => 'nullable|array',
-
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048'
-
+            'name' => ['sometimes','string','max:255'],
+            'address' => ['sometimes','string','max:1000'],
+            'working_hours' => ['sometimes','string','max:255'],
+            'logo' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
+            'phones' => ['sometimes','array','min:1','max:10'],
+            'phones.*' => ['required','string','max:20','distinct'],
+            'images' => ['nullable','array','max:10'],
+            'images.*' => ['image','mimes:jpg,jpeg,png,webp','max:2048'],
         ];
     }
 }

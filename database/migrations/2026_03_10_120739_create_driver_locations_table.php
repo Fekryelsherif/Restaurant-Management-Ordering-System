@@ -18,10 +18,16 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
+            $table->foreignId('order_id')
+                ->nullable()
+                ->constrained()
+                ->cascadeOnDelete();
+
             $table->decimal('latitude',10,7);
 
             $table->decimal('longitude',10,7);
 
+            $table->unique(['driver_id', 'order_id']);
             $table->timestamps();
         });
     }

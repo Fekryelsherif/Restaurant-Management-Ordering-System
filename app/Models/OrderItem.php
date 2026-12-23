@@ -17,6 +17,12 @@ class OrderItem extends Model
         'total'
         ];
 
+        protected $casts = [
+            'quantity' => 'integer',
+            'price_snapshot' => 'decimal:2',
+            'total' => 'decimal:2',
+        ];
+
         public function product()
         {
           return $this->belongsTo(Product::class);

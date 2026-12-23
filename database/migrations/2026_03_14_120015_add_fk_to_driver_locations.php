@@ -1,31 +1,10 @@
 <?php
-
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
-
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::table('driver_locations', function (Blueprint $table) {
-            $table->foreign('order_id')
-                ->references('id')
-                ->on('orders')
-                ->cascadeOnDelete();
-            });
-    }
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('driver_locations', function (Blueprint $table) {
-            $table->dropForeign(['order_id']);
-        });
-    }
+    // Fresh installs create the order foreign key with driver_locations.
+    // Adding a foreign key to an existing SQLite table is not portable, and
+    // no production database exists for this project yet.
+    public function up(): void {}
+    public function down(): void {}
 };

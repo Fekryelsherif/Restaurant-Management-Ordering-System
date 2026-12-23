@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\RestaurantPhone;
+use Illuminate\Support\Facades\DB;
 use App\Models\RestaurantImage;
 use App\Contracts\Repositories\RestaurantRepositoryInterface;
 use App\Contracts\Services\RestaurantServiceInterface;
@@ -20,6 +21,7 @@ class RestaurantService implements RestaurantServiceInterface
 
     public function create(array $data)
     {
+        return DB::transaction(function () use ($data) {
         if(isset($data['logo']))
         {
             $data['logo'] = $this->imageService->upload(
@@ -28,11 +30,14 @@ class RestaurantService implements RestaurantServiceInterface
             );
         }
 
+        $phones = $data['phones'] ?? [];
+        $images = $data['images'] ?? [];
+        unset($data['phones'], $data['images']);
         $restaurant = $this->restaurantRepository->create($data);
 
-        if(isset($data['phones']))
+        if($phones)
         {
-            foreach($data['phones'] as $phone)
+            foreach($phones as $phone)
             {
                 RestaurantPhone::create([
                     'restaurant_id' => $restaurant->id,
@@ -41,9 +46,9 @@ class RestaurantService implements RestaurantServiceInterface
             }
         }
 
-        if(isset($data['images']))
+        if($images)
         {
-            foreach($data['images'] as $image)
+            foreach($images as $image)
             {
                 $path = $this->imageService->upload(
                     $image,
@@ -58,10 +63,12 @@ class RestaurantService implements RestaurantServiceInterface
         }
 
         return $restaurant->load(['phones','images']);
+        });
     }
 
    public function update($id , array $data)
     {
+        return DB::transaction(function () use ($id, $data) {
         $restaurant = $this->restaurantRepository->find($id);
 
         if(isset($data['logo']))
@@ -73,13 +80,16 @@ class RestaurantService implements RestaurantServiceInterface
             );
         }
 
+        $phones = $data['phones'] ?? null;
+        $images = $data['images'] ?? null;
+        unset($data['phones'], $data['images']);
         $restaurant = $this->restaurantRepository->update($id , $data);
 
-        if(isset($data['phones']))
+        if($phones !== null)
         {
             RestaurantPhone::where('restaurant_id',$id)->delete();
 
-            foreach($data['phones'] as $phone)
+            foreach($phones as $phone)
             {
                 RestaurantPhone::create([
                     'restaurant_id'=>$id,
@@ -88,7 +98,7 @@ class RestaurantService implements RestaurantServiceInterface
             }
         }
 
-        if(isset($data['images']))
+        if($images !== null)
         {
             $oldImages = RestaurantImage::where('restaurant_id',$id)->get();
 
@@ -99,7 +109,7 @@ class RestaurantService implements RestaurantServiceInterface
 
             RestaurantImage::where('restaurant_id',$id)->delete();
 
-            foreach($data['images'] as $image)
+            foreach($images as $image)
             {
                 $path = $this->imageService->upload(
                     $image,
@@ -114,6 +124,7 @@ class RestaurantService implements RestaurantServiceInterface
         }
 
         return $restaurant->load(['phones','images']);
+        });
     }
 
     public function getAll()

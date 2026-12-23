@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\AdminClient\CreateClientRequest;
 use App\Http\Requests\AdminClient\UpdateClientRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 
 class AdminClientController extends Controller
 {
@@ -13,6 +14,7 @@ class AdminClientController extends Controller
 
     public function index()
    {
+    abort_unless(auth()->user()?->role === 'admin', 403);
     return User::where('role','client')->paginate(6);
    }
 
@@ -24,7 +26,7 @@ class AdminClientController extends Controller
             'lname'=>$request->lname,
             'email'=>$request->email,
             'phone'=>$request->phone,
-            'password'=>bcrypt($request->password),
+            'password'=>Hash::make($request->password),
             'role'=>'client'
         ]);
 
@@ -37,15 +39,17 @@ class AdminClientController extends Controller
 
     public function show($id)
     {
+       abort_unless(auth()->user()?->role === 'admin', 403);
        return User::where('role','client')->findOrFail($id);
     }
 
 
     public function update(UpdateClientRequest $request,$id)
     {
+        abort_unless(auth()->user()?->role === 'admin', 403);
         $client = User::where('role','client')->findOrFail($id);
 
-        $client->update($request->validated());
+        $data = $request->validated(); unset($data['password_confirmation'], $data['role']); if (isset($data['password'])) $data['password'] = Hash::make($data['password']); $client->update($data);
 
         return response()->json([
             'message'=>'تم تحديث العميل بنجاح',
@@ -56,6 +60,7 @@ class AdminClientController extends Controller
 
     public function destroy($id)
     {
+        abort_unless(auth()->user()?->role === 'admin', 403);
         $client = User::where('role','client')->findOrFail($id);
 
         $client->delete();

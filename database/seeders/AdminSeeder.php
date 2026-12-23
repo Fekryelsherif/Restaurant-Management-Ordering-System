@@ -1,26 +1,26 @@
 <?php
-
 namespace Database\Seeders;
-
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
-
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        User::create([
-        'fname' => 'Admin',
-        'lname' => 'System',
-        'email' => 'admin@restaurant.com',
-        'phone' => '01000000000',
-        'role' => 'admin',
-        'password' => Hash::make('password')
-    ]);
+        $email = env('ADMIN_EMAIL');
+        $password = env('ADMIN_PASSWORD');
+        if (!$email || !$password) {
+            return;
+        }
+        User::updateOrCreate(
+            ['email' => $email],
+            [
+                'fname' => env('ADMIN_FIRST_NAME', 'Admin'),
+                'lname' => env('ADMIN_LAST_NAME', 'User'),
+                'phone' => env('ADMIN_PHONE', '01000000001'),
+                'role' => 'admin',
+                'password' => Hash::make($password),
+            ]
+        );
     }
 }

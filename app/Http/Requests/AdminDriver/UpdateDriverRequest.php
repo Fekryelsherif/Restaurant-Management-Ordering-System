@@ -22,11 +22,12 @@ class UpdateDriverRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fname'=>'sometimes|string|max:255',
-            'lname'=>'sometimes|string|max:255',
-            'email'=>'sometimes|unique:users|email',
-            'phone'=>'sometimes|string|max:20|unique:users,phone',
-            'password'=>'sometimes|string|min:6|confirmed',
+            'fname' => ['sometimes','string','max:100'],
+            'lname' => ['sometimes','string','max:100'],
+            'email' => ['sometimes','email','max:255', \Illuminate\Validation\Rule::unique('drivers','email')->ignore($this->route('id'))],
+            'phone' => ['sometimes','string','max:20', \Illuminate\Validation\Rule::unique('drivers','phone')->ignore($this->route('id'))],
+            'password' => ['sometimes','string','min:8','max:255','confirmed'],
+            'is_available' => ['sometimes','boolean'],
         ];
     }
 }

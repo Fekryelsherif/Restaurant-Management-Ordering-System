@@ -1,48 +1,16 @@
 <?php
-
 namespace App\Policies;
-
+use App\Models\Order;
 use App\Models\User;
-
 class OrderPolicy
 {
-    /**
-     * Create a new policy instance.
-     */
-    public function __construct()
-    {
-        //
-    }
-
-    // public function create(User $user)
-    // {
-    //   return in_array($user->role,['admin','client']);
-    // }
-
-    public function update(User $user)
-    {
-      return in_array($user->role,['admin','client']);
-    }
-
-    public function delete(User $user)
-    {
-      return in_array($user->role,['admin','client']);
-    }
-
-    public function changeStatus(User $user)
-    {
-      return in_array($user->role,['admin','driver']);
-    }
-
-    public function get(User $user){
-       if($user->role === 'admin')
-       {
-           return true;
-       }
-       else {
-            return response()->json([
-                'message'=>'غير مصرح لك بالوصول إلى هذه البيانات'
-            ],403);
-        }
-    }
+    public function viewAny(User $user): bool { return in_array($user->role, ['admin', 'client'], true); }
+    public function view(User $user, Order $order): bool { return $user->role === 'admin' || (int) $order->user_id === (int) $user->id; }
+    public function create(User $user): bool { return in_array($user->role, ['admin', 'client'], true); }
+    public function update(User $user, Order $order): bool { return $this->view($user, $order); }
+    public function delete(User $user, Order $order): bool { return $this->view($user, $order); }
+    public function changeStatus(User $user, ?Order $order = null): bool { return $user->role === 'admin'; }
+    public function assignDriver(User $user, ?Order $order = null): bool { return $user->role === 'admin'; }
+    // Backwards-compatible names used by older code paths.
+    public function get(User $user): bool { return $this->viewAny($user); }
 }

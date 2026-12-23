@@ -22,16 +22,11 @@ class UpdateProductRequest extends FormRequest
    public function rules()
     {
         return [
-
-            'category_id' => 'sometimes|exists:categories,id',
-
-            'name' => 'sometimes|string',
-
-            'description' => 'nullable|string',
-
-            'price' => 'sometimes|numeric',
-
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
+            'category_id' => ['sometimes','integer','exists:categories,id'],
+            'name' => ['sometimes','string','max:255'],
+            'description' => ['nullable','string','max:2000'],
+            'price' => ['sometimes','numeric','min:0','max:999999.99'],
+            'image' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
         ];
     }
 }

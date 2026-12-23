@@ -22,11 +22,12 @@ class CreateClientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fname'=>'required|string|max:255',
-            'lname'=>'required |string|max:255',
-            'email'=>'required|unique:users|email',
-            'phone'=>'required|string|max:20|unique:users|phone',
-            'password'=>'required|string|min:8|confirmed',
+            'fname' => ['required','string','max:100'],
+            'lname' => ['required','string','max:100'],
+            'email' => ['required','email','max:255','unique:users,email'],
+            'phone' => ['required','string','max:20','unique:users,phone'],
+            'password' => ['required','string','min:8','max:255','confirmed'],
+            'role' => ['prohibited'],
         ];
     }
 }

@@ -22,11 +22,12 @@ class UpdateClientRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'fname'=>'sometimes|string|max:255',
-            'lname'=>'sometimes|string|max:255',
-            'email'=>'sometimes|unique:users|email',
-            'phone'=>'sometimes|string|max:20|unique:users|phone',
-            'password'=>'sometimes|string|min:8|confirmed',
+            'fname' => ['sometimes','string','max:100'],
+            'lname' => ['sometimes','string','max:100'],
+            'email' => ['sometimes','email','max:255', \Illuminate\Validation\Rule::unique('users','email')->ignore($this->route('id'))],
+            'phone' => ['sometimes','string','max:20', \Illuminate\Validation\Rule::unique('users','phone')->ignore($this->route('id'))],
+            'password' => ['sometimes','string','min:8','max:255','confirmed'],
+            'role' => ['prohibited'],
         ];
     }
 }

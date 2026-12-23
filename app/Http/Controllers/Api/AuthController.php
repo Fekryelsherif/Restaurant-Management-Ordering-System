@@ -1,77 +1,39 @@
 <?php
-
 namespace App\Http\Controllers\Api;
-
 use App\Contracts\Services\AuthServiceInterface;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
-
-
-
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Http\Request;
 class AuthController extends Controller
 {
-    protected $authService;
-
-    public function __construct(AuthServiceInterface $authService)
-    {
-        $this->authService = $authService;
-    }
-
+    public function __construct(protected AuthServiceInterface $authService) {}
     public function register(RegisterRequest $request)
     {
         $result = $this->authService->register($request->validated());
-
-        return response()->json([
-            'message' => 'تم التسجيل بنجاح',
-            'user' => $result['user'],
-            'token' => $result
-        ], 201);
+        return response()->json(['message' => 'Registered successfully.', 'user' => $result['user'], 'token' => $result['token']], 201);
     }
-
     public function login(LoginRequest $request)
     {
         try {
-
             $result = $this->authService->login($request->validated());
-
-            return response()->json([
-                'message' => 'تم تسجيل الدخول بنجاح',
-                'user' => $result['user'],
-                'token' => $result
-            ], 200);
-
-        } catch (\Exception $e) {
-
-            return response()->json([
-                'message' => $e->getMessage()
-            ], 401);
+        } catch (AuthenticationException $e) {
+            return response()->json(['message' => $e->getMessage()], 401);
         }
+        return response()->json(['message' => 'Logged in successfully.', 'user' => $result['user'], 'token' => $result['token']]);
     }
-
-    public function logout()
+    public function logout(Request $request)
     {
-        $this->authService->logout(auth()->user());
-
+        $this->authService->logout($request->user());
+        return response()->json(['message' => 'Logged out successfully.']);
+    }
+    public function refresh(Request $request)
+    {
         return response()->json([
-            'message' => 'تم تسجيل الخروج بنجاح'
+            'message' => 'Token refreshed successfully.',
+            'user' => $request->user(),
+            'token' => $this->authService->refreshToken($request->user()),
         ]);
     }
-
-    public function refresh()
-    {
-        $token = $this->authService->refreshToken(auth()->user());
-
-        return response()->json([
-            'message' => 'تم تحديث التوكن بنجاح',
-            'token' => $token,
-            'user' => auth()->user()
-        ]);
-    }
-
-
-
-   
-
-
 }

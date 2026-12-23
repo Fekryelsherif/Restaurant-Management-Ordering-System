@@ -22,16 +22,11 @@ class CreateProductRequest extends FormRequest
    public function rules()
     {
         return [
-
-            'category_id' => 'required|exists:categories,id',
-
-            'name' => 'required|string|max:255',
-
-            'description' => 'nullable|string',
-
-            'price' => 'required|numeric',
-
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048'
+            'category_id' => ['required','integer','exists:categories,id'],
+            'name' => ['required','string','max:255'],
+            'description' => ['nullable','string','max:2000'],
+            'price' => ['required','numeric','min:0','max:999999.99'],
+            'image' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
         ];
     }
 }

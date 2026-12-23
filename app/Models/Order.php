@@ -12,6 +12,7 @@ class Order extends Model
 
 
     protected $fillable=[
+    'user_id',
     'type',
     'order_number',
     'status',
@@ -21,6 +22,11 @@ class Order extends Model
     'table_number',
     'total_price',
     'driver_id'
+    ];
+
+    protected $casts = [
+        'table_number' => 'integer',
+        'total_price' => 'decimal:2',
     ];
 
     public function items()

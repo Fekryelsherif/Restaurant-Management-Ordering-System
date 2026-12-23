@@ -22,23 +22,14 @@ class CreateRestaurantRequest extends FormRequest
     public function rules()
     {
         return [
-
-            'name' => 'required|string|max:255',
-
-            'address' => 'required|string',
-
-            'working_hours' => 'required|string',
-
-            'logo' => 'nullable|image',
-
-            'phones' => 'required|array',
-
-            'phones.*' => 'string',
-
-            'images' => 'nullable|array',
-
-            'images.*' => 'image|mimes:jpg,jpeg,png,webp|max:2048',
-
+            'name' => ['required','string','max:255'],
+            'address' => ['required','string','max:1000'],
+            'working_hours' => ['required','string','max:255'],
+            'logo' => ['nullable','image','mimes:jpg,jpeg,png,webp','max:2048'],
+            'phones' => ['required','array','min:1','max:10'],
+            'phones.*' => ['required','string','max:20','distinct'],
+            'images' => ['nullable','array','max:10'],
+            'images.*' => ['image','mimes:jpg,jpeg,png,webp','max:2048'],
         ];
     }
 }

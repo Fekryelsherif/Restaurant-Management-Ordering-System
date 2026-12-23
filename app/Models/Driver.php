@@ -19,6 +19,13 @@ class Driver extends Authenticatable
         'is_available'
     ];
 
+    protected $hidden = ['password'];
+
+    protected $casts = [
+        'is_available' => 'boolean',
+        'password' => 'hashed',
+    ];
+
     public function orders()
     {
         return $this->hasMany(Order::class);

@@ -40,6 +40,8 @@ return new class extends Migration
             ->nullOnDelete();
 
 
+            $table->index(['user_id', 'status']);
+            $table->index(['type', 'status']);
             $table->timestamps();
         });
     }

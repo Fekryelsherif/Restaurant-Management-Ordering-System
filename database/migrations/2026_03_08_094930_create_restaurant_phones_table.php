@@ -19,6 +19,7 @@ return new class extends Migration
 
             $table->string('phone');
 
+            $table->unique(['restaurant_id', 'phone']);
             $table->timestamps();
         });
     }

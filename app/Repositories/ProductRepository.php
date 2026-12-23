@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\ProductRepositoryInterface;
+use App\Models\Category;
 use App\Models\Product;
 
 class ProductRepository implements ProductRepositoryInterface
@@ -38,6 +39,7 @@ class ProductRepository implements ProductRepositoryInterface
 
     public function getProductsByCategory($categoryId)
     {
-        return Product::where('category_id',$categoryId)->get();
+        Category::findOrFail($categoryId);
+        return Product::with('category')->where('category_id', $categoryId)->get();
     }
 }
