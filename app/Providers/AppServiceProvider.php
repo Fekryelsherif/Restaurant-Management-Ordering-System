@@ -56,6 +56,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Keep the Swagger analyser object out of cached config: set it only
+        // for web requests and docs generation, never during config:cache.
+        if (!app()->runningInConsole() || in_array('l5-swagger:generate', $_SERVER['argv'] ?? [], true)) {
+            config(['l5-swagger.defaults.scanOptions.analyser' => new \OpenApi\Analysers\ReflectionAnalyser([new \OpenApi\Analysers\AttributeAnnotationFactory(), new \OpenApi\Analysers\DocBlockAnnotationFactory()])]);
+        }
     }
 }

@@ -61,7 +61,7 @@ HTTP Request
 
 | Layer | Technology |
 | --- | --- |
-| Language | PHP `^8.2` |
+| Language | PHP `^8.3` |
 | Framework | Laravel `^12.0` |
 | API authentication | Laravel Sanctum `^4.0` |
 | HTTP client | Guzzle `^7.2` |
@@ -77,7 +77,7 @@ No queue workers, cache server, mail server, or broadcasting service is required
 
 ### Prerequisites
 
-- PHP 8.2 or higher with the extensions Laravel 12 requires (including `pdo_mysql`)
+- PHP 8.3 or higher with the extensions Laravel 13 requires (including `pdo_mysql`)
 - Composer
 - MySQL
 
@@ -234,7 +234,7 @@ Feature tests cover registration role forcing, token refresh, catalog/admin auth
 php artisan test
 ```
 
-A GitHub Actions workflow is prepared at `.github/workflows/tests.yml` to install dependencies, generate OpenAPI docs, and run the test suite on PHP 8.2.
+A GitHub Actions workflow is prepared at `.github/workflows/tests.yml` to install dependencies, generate OpenAPI docs, and run the test suite on PHP 8.3.
 
 ## Known Limitations
 

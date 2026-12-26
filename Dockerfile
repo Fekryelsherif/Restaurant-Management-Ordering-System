@@ -1,12 +1,12 @@
-# Restaurant Ordering API (Laravel 12 / PHP 8.2)
+# Restaurant Ordering API (Laravel 13 / PHP 8.3)
 # One container for SnapDeploy: Nginx + PHP-FPM, public port from EXPOSE.
 # Non-secret demo defaults live here so only APP_KEY and TiDB credentials
 # need to be entered in SnapDeploy. Runtime variables override these values.
-FROM serversideup/php:8.2-fpm-nginx AS vendor
+FROM serversideup/php:8.3-fpm-nginx AS vendor
 COPY --chown=www-data:www-data composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --no-autoloader --no-scripts
 
-FROM serversideup/php:8.2-fpm-nginx
+FROM serversideup/php:8.3-fpm-nginx
 ENV PHP_OPCACHE_ENABLE=1 \
     APP_NAME=Restaurant-Ordering \
     APP_ENV=production \

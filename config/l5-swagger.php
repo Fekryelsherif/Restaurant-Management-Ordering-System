@@ -106,6 +106,9 @@ return [
         ],
 
         'scanOptions' => [
+            // DocBlock annotations require classic mode in swagger-php 7+.
+            'mode' => env('L5_SWAGGER_SCAN_MODE', 'classic'),
+
             /**
              * Configuration for default processors. Allows to pass processors configuration to swagger-php.
              *
