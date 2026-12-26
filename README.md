@@ -155,9 +155,11 @@ php artisan l5-swagger:generate
 
 Open `/api/documentation` for Swagger UI or `/docs?api-docs.json` for the generated OpenAPI JSON. Log in through the Auth endpoints, copy the returned token, and use **Authorize** with the Sanctum bearer scheme.
 
-### Docker / SnapDeploy preparation
+### Deployment
 
-The included `Dockerfile` builds one Nginx + PHP-FPM container and exposes port `8080`. It is prepared for a container host such as SnapDeploy with an external MySQL-compatible database such as TiDB Cloud. Set the database, `APP_KEY`, `APP_URL`, Swagger host, admin/demo, and startup variables in the host dashboard; never commit real secrets. Keep `AUTORUN_LARAVEL_MIGRATION_SEED=false` after the first successful demo seed. Uploaded images use the container's local public disk and may disappear after redeployment unless external object storage is configured.
+The live demo runs on EthioDeploy (free tier, no card) at https://restaurant-management-ordering-system.ethiodeploy.app with an internal MySQL database. EthioDeploy auto-detects the Laravel app and starts it with migrations, demo seeding, and Swagger generation on each deploy; pushes to `main` redeploy automatically. The app sleeps after 30 minutes idle, so the first request may take ~30 seconds to wake it.
+
+The included `Dockerfile` is an alternative for container hosts: it builds one Nginx + PHP-FPM container on PHP 8.3 and exposes port `8080`. Set the database credentials, `APP_KEY`, `APP_URL`, and `L5_SWAGGER_CONST_HOST` in the host's environment settings; never commit real secrets. Uploaded images use the local public disk and may disappear after redeployment unless external object storage is configured.
 
 ## Authentication
 
