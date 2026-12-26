@@ -93,9 +93,6 @@ return [
              */
             'base' => env('L5_SWAGGER_BASE_PATH', null),
 
-            'annotations' => [
-                base_path('app/Swagger'),
-            ],
 
             /*
              * Absolute path to directories that should be excluded from scanning
