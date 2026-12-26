@@ -1,5 +1,9 @@
 # Restaurant Management & Ordering System API
 
+[![Tests](https://github.com/Fekryelsherif/Restaurant-Management-Ordering-System/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Fekryelsherif/Restaurant-Management-Ordering-System/actions/workflows/tests.yml)
+
+[Swagger](https://restaurant-management-ordering-system.ethiodeploy.app/api/documentation) · [CI](https://github.com/Fekryelsherif/Restaurant-Management-Ordering-System/actions/workflows/tests.yml)
+
 A Laravel REST API for running a restaurant's menu and order operations: restaurant profile management, categories and products with image uploads, dine-in / take-away / delivery orders with a guarded status workflow, driver assignment and availability, driver location updates, and privacy-limited order tracking by order number.
 
 The project is API-first. There is no customer-facing frontend in this repository beyond Laravel's default welcome page; the API is designed to be consumed by a separate web or mobile client.
