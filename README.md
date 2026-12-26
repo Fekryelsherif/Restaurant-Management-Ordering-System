@@ -4,6 +4,25 @@ A Laravel REST API for running a restaurant's menu and order operations: restaur
 
 The project is API-first. There is no customer-facing frontend in this repository beyond Laravel's default welcome page; the API is designed to be consumed by a separate web or mobile client.
 
+## Live Interactive Demo
+
+**Live API:** https://restaurant-management-ordering-system.ethiodeploy.app
+
+**Swagger UI (42 operations):** https://restaurant-management-ordering-system.ethiodeploy.app/api/documentation
+
+This is a fully interactive sandbox, not a read-only viewer: log in with a demo account below, authorize in Swagger with the returned Sanctum token, and try the real flows — browse the menu, create orders, advance order statuses, assign drivers, and track orders. Demo data is seeded and isolated, and may be reset.
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@restaurant.test` | `Demo@Restaurant2026!` |
+| Client | `client@restaurant.test` | `Demo@Restaurant2026!` |
+| Driver | `driver@restaurant.test` | `Demo@Restaurant2026!` |
+| Driver 2 | `driver2@restaurant.test` | `Demo@Restaurant2026!` |
+
+Users log in via `POST /api/auth/login`; drivers via `POST /api/auth/driver-login`.
+
+> Hosted on EthioDeploy's free tier: the app sleeps after 30 minutes without traffic, so the first request may take up to ~30 seconds to wake it. Subsequent requests are fast.
+
 ## Highlights
 
 - **Three order types** — `dine_in`, `take_away`, and `delivery`, each with its own validated status flow (`NEW → CONFIRMED → PREPARING → READY → RECEIVED` for dine-in/take-away, and `READY → OUT_FOR_DELIVERY → DELIVERED` for delivery; cancellation is possible from `NEW`).
@@ -62,13 +81,13 @@ HTTP Request
 | Layer | Technology |
 | --- | --- |
 | Language | PHP `^8.3` |
-| Framework | Laravel `^12.0` |
+| Framework | Laravel `^13.0` |
 | API authentication | Laravel Sanctum `^4.0` |
 | HTTP client | Guzzle `^7.2` |
 | Database | MySQL (default connection in configuration) |
 | File storage | Local `public` disk (Laravel filesystem) |
-| API documentation | L5-Swagger `^9.0` |
-| Testing | PHPUnit `^11.0`, SQLite in-memory |
+| API documentation | L5-Swagger `^12.0` |
+| Testing | PHPUnit `^12.0`, SQLite in-memory |
 | Frontend tooling (scaffold only) | Vite `^5.0`, Axios `^1.6.4` |
 
 No queue workers, cache server, mail server, or broadcasting service is required by the current code: queues default to `sync`, mail/broadcasting default to `log`, and cache/session can use `file` for the demo container.
@@ -122,7 +141,7 @@ Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` for a private administrator and/or `DEMO_US
 php artisan db:seed
 ```
 
-Both seeders are idempotent. The demo seeder creates a restaurant, menu categories/products, admin/client/driver accounts, orders in several states, and a driver location. Demo credentials are intentionally not published here until a deployed demo has been verified live.
+Both seeders are idempotent. The demo seeder creates a restaurant, menu categories/products, admin/client/driver accounts, orders in several states, and a driver location. Demo credentials for the verified live sandbox are published in the Live Interactive Demo section above.
 
 ### Swagger
 
@@ -243,7 +262,7 @@ A GitHub Actions workflow is prepared at `.github/workflows/tests.yml` to instal
 - **No payments** — orders are placed without an online payment step.
 - **No real-time updates** — tracking is request/response polling; there are no broadcast events, push notifications, or queued jobs.
 - **Ephemeral uploads on container hosts** — local public-disk images may disappear after redeployment unless external object storage is configured.
-- **No live demo claim yet** — Docker, Swagger, and demo seed data are prepared, but demo access should be published only after the deployed service and database are verified end to end.
+- **Free-tier sleep** — the live demo sleeps after 30 minutes idle; the first request wakes it (~30s).
 
 ## Roadmap
 
@@ -252,7 +271,7 @@ A GitHub Actions workflow is prepared at `.github/workflows/tests.yml` to instal
 - [x] Tighten endpoint-level authorization policies
 - [x] OpenAPI/Swagger documentation for all endpoints
 - [x] Docker setup and CI workflow
-- [ ] Deploy and verify the interactive demo, then publish its access details
+- [x] Deploy and verify the interactive demo, then publish its access details
 - [ ] Standardize API responses with API Resources
 - [ ] Online payments and payment status on orders
 - [ ] Real-time order/driver tracking and notifications (broadcasting + queues)
